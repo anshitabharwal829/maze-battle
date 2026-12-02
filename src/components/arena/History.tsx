@@ -14,14 +14,13 @@ const time = (iso: string) =>
 
 /** The last few finished races, newest first. */
 export function History({ entries, onClear }: Props) {
-  if (entries.length === 0) return null;
-
   return (
     <section className="card" aria-labelledby="history-title">
       <div className="card-head">
         <h3 id="history-title">Recent races</h3>
-        <button onClick={onClear}>Clear history</button>
+        {entries.length > 0 && <button onClick={onClear}>Clear history</button>}
       </div>
+      {entries.length === 0 && <p className="hint">Finished races will be listed here.</p>}
       <ol className="history">
         {entries.map((e) => {
           const winner = e.results[0];

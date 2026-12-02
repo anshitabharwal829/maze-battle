@@ -18,8 +18,14 @@ export function AlgorithmPicker({ selected, onChange }: Props) {
     onChange(ORDER.filter((n) => next.includes(n)));
   };
 
+  const all = ORDER.every((n) => selected.includes(n));
+
   return (
     <div className="row" role="group" aria-label="Racers">
+      <label className="check">
+        <input type="checkbox" checked={all} onChange={() => onChange(all ? [ORDER[0]] : [...ORDER])} />
+        <strong>All algorithms</strong>
+      </label>
       {ORDER.map((name) => (
         <label key={name} className="check">
           <input

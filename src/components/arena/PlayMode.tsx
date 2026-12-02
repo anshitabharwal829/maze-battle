@@ -11,14 +11,39 @@ import { GridCanvas } from "./GridCanvas";
 const GHOST_MS = 220;
 
 const KEYS: Record<string, [number, number]> = {
-  ArrowUp: [0, -1], w: [0, -1], W: [0, -1],
-  ArrowDown: [0, 1], s: [0, 1], S: [0, 1],
-  ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0],
-  ArrowRight: [1, 0], d: [1, 0], D: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
 };
 
 /** You against A*. Walk to the exit with the arrow keys while A* walks its best path. */
-export function PlayMode({ grid }: { grid: Grid }) {
+/** Copy of the maze with the exit moved to a random open cell that can be reached from the start. */
+function withRandomExit(base: Grid): Grid {
+  const candidates: number[] = [];
+  for (let i = 0; i < base.cells.length; i++) if (i !== base.start && !isWall(base, i)) candidates.push(i);
+  for (let i = candidates.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+  }
+  for (const end of candidates.slice(0, 40)) {
+    const g = { ...cloneGrid(base), end };
+    if (solve("astar", g).found) return g;
+  }
+  return base;
+}
+
+export function PlayMode({
+  grid: baseGrid,
+  playerName = "You",
+  onResult,
+}: {
+  grid: Grid;
+  playerName?: string;
+  /** Called once per game when you reach the exit. */
+  onResult?: (won: boolean, cost: number, optimalCost: number) => void;
+}) {
+  const [grid, setGrid] = useState(baseGrid);
   const optimal = useMemo(() => solve("astar", cloneGrid(grid)), [grid]);
   const [pos, setPos] = useState(grid.start);
   const [moves, setMoves] = useState(0);
@@ -31,7 +56,9 @@ export function PlayMode({ grid }: { grid: Grid }) {
   const boxRef = useRef<HTMLDivElement>(null);
 
   const restart = useCallback(() => {
-    setPos(grid.start);
+    const g = withRandomExit(baseGrid);
+    setGrid(g);
+    setPos(g.start);
     setMoves(0);
     setCost(0);
     setStarted(false);
@@ -40,7 +67,7 @@ export function PlayMode({ grid }: { grid: Grid }) {
     setGhostFinish(null);
     order.current = 0;
     boxRef.current?.focus();
-  }, [grid]);
+  }, [baseGrid]);
 
   // A new maze means a new game.
   useEffect(() => restart(), [restart]);
@@ -54,6 +81,12 @@ export function PlayMode({ grid }: { grid: Grid }) {
     const timer = setInterval(() => setGhostStep((s) => Math.min(s + 1, path.length - 1)), GHOST_MS);
     return () => clearInterval(timer);
   }, [started, optimal.found, path.length, ghostFinish]);
+
+  // Report your score once, the moment you reach the exit.
+  useEffect(() => {
+    if (playerFinish !== null) onResult?.(ghostFinish === null, cost, optimal.cost);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playerFinish]);
 
   // Record A*'s finish position once, outside any state updater.
   useEffect(() => {
@@ -84,21 +117,21 @@ export function PlayMode({ grid }: { grid: Grid }) {
   };
 
   const trail = path.slice(0, ghostStep + 1);
-  let message = "Click the maze, then use the arrow keys (or W A S D) to reach the red exit. A* starts when you do.";
+  let message = "Click the maze, then use the arrow keys to reach the red exit. A* starts when you do.";
   if (!optimal.found) message = "No path exists in this maze. Load another maze or remove some walls.";
-  else if (playerFinish !== null && ghostFinish === null) message = `You reached the exit first! Your path cost ${formatCost(cost)}.`;
+  else if (playerFinish !== null && ghostFinish === null) message = `${playerName} reached the exit first! The path cost ${formatCost(cost)}.`;
   else if (playerFinish !== null && ghostFinish !== null)
     message =
-      (playerFinish < ghostFinish ? "You beat A*. " : "A* got there first. ") +
-      `Your path cost ${formatCost(cost)} in ${moves} moves. A*'s cost was ${formatCost(optimal.cost)}` +
-      (cost <= optimal.cost + 1e-9 ? ": you found the cheapest path too." : `, which is the cheapest possible (you paid ${formatCost(cost - optimal.cost)} extra).`);
+      (playerFinish < ghostFinish ? `${playerName} beat A*. ` : "A* got there first. ") +
+      `${playerName}'s path cost ${formatCost(cost)} in ${moves} moves. A*'s cost was ${formatCost(optimal.cost)}` +
+      (cost <= optimal.cost + 1e-9 ? `: ${playerName} found the cheapest path too.` : `, which is the cheapest possible (${playerName} paid ${formatCost(cost - optimal.cost)} extra).`);
   else if (ghostFinish !== null) message = "A* has reached the exit. Keep going to finish and compare your cost.";
   else if (started) message = `Moves: ${moves}  ·  cost so far: ${formatCost(cost)}`;
 
   return (
     <section className="panel" aria-label="Play against A*">
       <header className="panel-head">
-        <h3>You vs A*</h3>
+        <h3>{playerName} vs A*</h3>
         <button onClick={restart}>Play again</button>
       </header>
       <div
@@ -106,7 +139,7 @@ export function PlayMode({ grid }: { grid: Grid }) {
         className="play-box"
         tabIndex={0}
         role="application"
-        aria-label="Maze game. Use the arrow keys or W A S D to move."
+        aria-label="Maze game. Use the arrow keys to move."
         onKeyDown={onKeyDown}
       >
         <GridCanvas
@@ -129,7 +162,7 @@ export function PlayMode({ grid }: { grid: Grid }) {
         <button onClick={() => move(1, 0)} aria-label="Move right">▶</button>
       </div>
       <p className="field-help">
-        <i className="swatch" style={{ background: COLORS.player }} /> You &nbsp;
+        <i className="swatch" style={{ background: COLORS.player }} /> {playerName} &nbsp;
         <i className="swatch" style={{ background: COLORS.ghost }} /> A* &nbsp; Walls block you and mud costs
         5, so the cheapest route is not always the shortest.
       </p>

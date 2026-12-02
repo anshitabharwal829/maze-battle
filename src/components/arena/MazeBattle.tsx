@@ -18,6 +18,9 @@ import { Brush, useGridEditor } from "@/hooks/useGridEditor";
 import { useAnimationLoop } from "@/hooks/useAnimationLoop";
 import { useRaceHistory } from "@/hooks/useRaceHistory";
 import { useLeaderboard } from "@/hooks/useLeaderboard";
+import { usePlayerName } from "@/hooks/usePlayerName";
+import { NameGate } from "@/components/ui/NameGate";
+import { usePlayScores } from "@/hooks/usePlayScores";
 import { useCompletedChallenges } from "@/hooks/useCompletedChallenges";
 import { fromGrid, loadSession, saveSession, toSession } from "@/lib/persist";
 import { decodeGrid, encodeGrid } from "@/lib/share";
@@ -33,7 +36,6 @@ import { Predict } from "@/components/controls/Predict";
 import { TimelineScrubber } from "@/components/controls/TimelineScrubber";
 import { RaceStatus, Toolbar } from "@/components/controls/Toolbar";
 import { StatsChart } from "@/components/charts/StatsChart";
-import { Glossary } from "@/components/ui/Glossary";
 import { Section } from "@/components/ui/Section";
 import { RaceArena } from "@/components/arena/RaceArena";
 import { Podium } from "@/components/arena/Podium";
@@ -52,7 +54,7 @@ const PRESET_MAKERS: Record<PresetId, () => Grid> = {
   trap: astarTrap,
 };
 
-type Mode = "race" | "play";
+type Mode = "race" | "play" | "board";
 
 export default function MazeBattle() {
   const [grid, setGrid] = useState<Grid>(() => sampleMaze());
@@ -81,6 +83,8 @@ export default function MazeBattle() {
 
   const history = useRaceHistory();
   const leaderboard = useLeaderboard();
+  const player = usePlayerName();
+  const playScores = usePlayScores();
   const completed = useCompletedChallenges();
   const { record: recordHistory } = history;
   const { record: recordStats } = leaderboard;
@@ -284,11 +288,19 @@ export default function MazeBattle() {
           ? `Race finished. ${ALGORITHM_LABELS[first.name]} finished first.`
           : "";
   const playing = mode === "play";
+  const board = mode === "board";
 
   return (
     <div className="shell">
+      {player.ready && !player.name && <NameGate onSubmit={player.save} />}
       <header className="top">
         <h1>Maze Battle</h1>
+        {player.name && (
+          <p className="player-chip">
+            Playing as <strong>{player.name}</strong>{" "}
+            <button onClick={player.forget}>Change name</button>
+          </p>
+        )}
         <p className="sub">
           Draw a maze, then watch search algorithms race to the exit. Mud and water cost more to
           cross, so the shortest path is not always the cheapest.
@@ -320,9 +332,6 @@ export default function MazeBattle() {
                   reset();
                 }}
               />
-            </Section>
-            <Section title="Predict" help="Before racing: which one will explore the fewest cells?">
-              <Predict racers={racers} value={prediction} locked={!!race} onChange={setPrediction} />
             </Section>
           </>
         )}
@@ -378,16 +387,31 @@ export default function MazeBattle() {
             </Section>
           </>
         )}
-        <Glossary />
+      </aside>
+
+      <aside className="history-side" aria-label="Recent races">
+        <History entries={history.entries} onClear={history.clear} />
       </aside>
 
       <main className="main" id="main" tabIndex={-1}>
+        {mode === "race" && (
+          <Section title="Predict" help="Before racing: which one will explore the fewest cells?">
+            <Predict racers={racers} value={prediction} locked={!!race} onChange={setPrediction} />
+          </Section>
+        )}
+
         <div className="mode-tabs" role="group" aria-label="Mode">
-          <button aria-pressed={!playing} onClick={() => setMode("race")}>
+          <button aria-pressed={mode === "race"} onClick={() => {
+              setMode("race");
+              startRace();
+            }}>
             Watch the race
           </button>
           <button aria-pressed={playing} onClick={() => setMode("play")}>
             Play against A*
+          </button>
+          <button aria-pressed={board} onClick={() => setMode("board")}>
+            🏆 Leaderboard
           </button>
         </div>
 
@@ -399,8 +423,18 @@ export default function MazeBattle() {
           </div>
         )}
 
-        {playing ? (
-          <PlayMode grid={grid} />
+        {board ? (
+          <Leaderboard
+            stats={leaderboard.stats}
+            play={playScores.scores}
+            playerName={player.name ?? "You"}
+            onClear={() => {
+              leaderboard.clear();
+              playScores.clear();
+            }}
+          />
+        ) : playing ? (
+          <PlayMode grid={grid} playerName={player.name ?? "You"} onResult={playScores.record} />
         ) : (
           <>
             <Legend heatmap={heatmap} />
@@ -422,21 +456,19 @@ export default function MazeBattle() {
       </main>
 
       <div className="results-area">
-        {!playing && race && status === "done" && (
+        {mode === "race" && race && status === "done" && (
           <>
             <TimelineScrubber max={maxSteps} value={replayStep} onChange={setReplayStep} />
             {prediction && <PredictionResult race={race} prediction={prediction} />}
             <Summary race={race} heuristic={heuristic} />
           </>
         )}
-        {!playing && race && (
+        {mode === "race" && race && (
           <div className="results">
             {status === "done" && <Podium race={race} />}
             <StatsChart runners={race.runners} />
           </div>
         )}
-        <History entries={history.entries} onClear={history.clear} />
-        <Leaderboard stats={leaderboard.stats} onClear={leaderboard.clear} />
       </div>
     </div>
   );
