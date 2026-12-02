@@ -21,10 +21,10 @@ interface Entry {
 export function* bestFirst(
   grid: Grid,
   mode: BestFirstMode,
-  { diagonal = false }: SearchOptions = {},
+  { diagonal = false, heuristic: heuristicName = "standard" }: SearchOptions = {},
 ): SearchGenerator {
   const n = grid.width * grid.height;
-  const heuristic = heuristicFor(diagonal);
+  const heuristic = heuristicFor(diagonal, heuristicName);
   const g = new Float64Array(n).fill(Infinity);
   const parent = new Int32Array(n).fill(-1);
   const closed = new Uint8Array(n);

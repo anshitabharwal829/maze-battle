@@ -3,13 +3,18 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Maze Battle",
-  description: "Watch BFS, DFS, Dijkstra and A* race through a maze you draw.",
+  description: "Watch BFS, DFS, Dijkstra, A* and Greedy race through a maze you draw.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <a className="skip-link" href="#main">
+          Skip to the race
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

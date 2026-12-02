@@ -14,14 +14,12 @@ const BRUSHES: Array<{ id: Brush; label: string; color: string }> = [
 
 export function BrushPicker({ brush, onChange }: { brush: Brush; onChange: (b: Brush) => void }) {
   return (
-    <div className="group" role="radiogroup" aria-label="Brush">
-      <span className="group-label">Brush</span>
+    <div className="row" role="group" aria-label="Brush">
       {BRUSHES.map((b) => (
         <button
           key={b.id}
-          role="radio"
-          aria-checked={brush === b.id}
-          className={brush === b.id ? "chip active" : "chip"}
+          aria-pressed={brush === b.id}
+          className="chip"
           onClick={() => onChange(b.id)}
         >
           <i className="swatch" style={{ background: b.color }} />

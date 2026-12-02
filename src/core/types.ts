@@ -18,9 +18,14 @@ export interface Grid {
   end: number;
 }
 
+/** Which "guess of the distance to the exit" A* and Greedy use. */
+export type HeuristicName = "standard" | "euclidean" | "zero" | "overestimate";
+
 export interface SearchOptions {
   /** Allow 8-direction movement. Default: false (4 directions). */
   diagonal?: boolean;
+  /** Heuristic for A* and Greedy. Default: "standard". */
+  heuristic?: HeuristicName;
 }
 
 export interface Step {

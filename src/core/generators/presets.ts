@@ -61,3 +61,14 @@ export function muddyCrossing(): Grid {
   }
   return grid;
 }
+
+/**
+ * A* trap: the exit sits behind a long wall whose only gap is far away. The guess
+ * pulls A* toward the wall, so it explores almost the whole left side first.
+ */
+export function astarTrap(): Grid {
+  const grid = createGrid(DEFAULT_WIDTH, DEFAULT_HEIGHT);
+  const wallX = grid.width - 5;
+  for (let y = 1; y < grid.height; y++) setTerrain(grid, toIndex(grid, wallX, y), Terrain.Wall);
+  return grid;
+}

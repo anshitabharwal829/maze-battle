@@ -19,10 +19,9 @@ export function AlgorithmPicker({ selected, onChange }: Props) {
   };
 
   return (
-    <div className="group">
-      <span className="group-label">Racers</span>
+    <div className="row" role="group" aria-label="Racers">
       {ORDER.map((name) => (
-        <label key={name} className="inline">
+        <label key={name} className="check">
           <input
             type="checkbox"
             checked={selected.includes(name)}
