@@ -1,0 +1,156 @@
+:root {
+  --bg: #ffffff;
+  --card: #f6f6f4;
+  --text: #1f1f1e;
+  --muted: #6b6b66;
+  --border: rgba(0, 0, 0, 0.12);
+  --accent: #534ab7;
+  --accent-text: #ffffff;
+  --good: #1d7a56;
+  --warn: #a0521d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615;
+    --card: #1f1f1e;
+    --text: #ececea;
+    --muted: #a3a39d;
+    --border: rgba(255, 255, 255, 0.14);
+    --accent: #8f88e6;
+    --accent-text: #161615;
+    --good: #5dca9f;
+    --warn: #f0a070;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+h1,
+h3 {
+  margin: 0;
+  font-weight: 500;
+}
+
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.top h1 {
+  font-size: 26px;
+}
+
+.sub {
+  margin: 4px 0 20px;
+  color: var(--muted);
+  max-width: 70ch;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.toolbar,
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.group-label {
+  min-width: 56px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+button {
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--card);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--accent);
+  opacity: 0.9;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.chip.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  border: 1px solid var(--border);
+}
+
+.chip .swatch {
+  margin-right: 0;
+}
+
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.num {
+  min-width: 18px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.arena {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
