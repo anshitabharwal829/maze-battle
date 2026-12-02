@@ -19,6 +19,7 @@ import { useAnimationLoop } from "@/hooks/useAnimationLoop";
 import { useRaceHistory } from "@/hooks/useRaceHistory";
 import { useLeaderboard } from "@/hooks/useLeaderboard";
 import { usePlayerName } from "@/hooks/usePlayerName";
+import { Logo } from "@/components/ui/Logo";
 import { NameGate } from "@/components/ui/NameGate";
 import { usePlayScores } from "@/hooks/usePlayScores";
 import { useCompletedChallenges } from "@/hooks/useCompletedChallenges";
@@ -294,7 +295,11 @@ export default function MazeBattle() {
     <div className="shell">
       {player.ready && !player.name && <NameGate onSubmit={player.save} />}
       <header className="top">
-        <h1>Maze Battle</h1>
+        <h1 className="brand">
+          <Logo />
+          Maze Battle
+        </h1>
+        <p className="brand-tag">Pathfinding Algorithm Arena</p>
         {player.name && (
           <p className="player-chip">
             Playing as <strong>{player.name}</strong>{" "}
@@ -302,8 +307,9 @@ export default function MazeBattle() {
           </p>
         )}
         <p className="sub">
-          Draw a maze, then watch search algorithms race to the exit. Mud and water cost more to
-          cross, so the shortest path is not always the cheapest.
+          Design a maze and compare how BFS, DFS, Dijkstra, A* and Greedy search find their way to
+          the exit. Mud and water carry a higher movement cost, so the shortest route is not always
+          the cheapest one.
         </p>
       </header>
 

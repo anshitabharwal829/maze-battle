@@ -962,3 +962,33 @@ input[type="radio"] {
   z-index: 90;
   pointer-events: none;
 }
+
+/* ---------- Title ---------- */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  background: linear-gradient(90deg, #4b43c4, #1d6fd1 50%, #1d9e75);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.logo {
+  flex: none;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(75, 67, 196, 0.3);
+}
+
+.brand-tag {
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
